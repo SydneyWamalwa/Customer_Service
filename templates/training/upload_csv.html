@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Upload CSV - Training - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="fas fa-file-csv me-2"></i>Upload Training Data CSV</h4>
+                    <span class="badge bg-light text-dark">Session: {{ session.name }}</span>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('training.upload_csv', session_id=session.id) }}" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="alert alert-info">
+                            <h5><i class="fas fa-info-circle me-2"></i>CSV Format Instructions</h5>
+                            <p class="mb-2">Your CSV file should have the following format:</p>
+                            <ul class="mb-0">
+                                <li>Two columns: <strong>question</strong> and <strong>answer</strong></li>
+                                <li>Include a header row with these column names</li>
+                                <li>Each row represents one training item</li>
+                                <li>Maximum file size: 5MB</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Example CSV Format:</label>
+                            <pre class="bg-light p-3 border rounded">question,answer
+"What are your business hours?","We are open Monday to Friday from 9am to 5pm."
+"How do I reset my password?","You can reset your password by clicking on the 'Forgot Password' link on the login page."</pre>
+                        </div>
+                        
+                        <div class="mb-4">
+                            {{ form.csv_file.label(class="form-label") }}
+                            {{ form.csv_file(class="form-control" + (" is-invalid" if form.csv_file.errors else "")) }}
+                            {% for error in form.csv_file.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">Select a CSV file containing your training data.</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('training.session_detail', session_id=session.id) }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Session
+                            </a>
+                            <div>
+                                <a href="{{ url_for('training.add_items', session_id=session.id) }}" class="btn btn-outline-primary me-2">
+                                    <i class="fas fa-plus me-1"></i>Add Items Manually
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-upload me-1"></i>Upload CSV
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">CSV Upload Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li class="mb-2"><strong>Use quotes</strong> - Enclose text in double quotes, especially if it contains commas.</li>
+                        <li class="mb-2"><strong>Check encoding</strong> - Save your CSV file with UTF-8 encoding to ensure special characters display correctly.</li>
+                        <li class="mb-2"><strong>Verify headers</strong> - Make sure your CSV has the correct column headers: "question" and "answer".</li>
+                        <li class="mb-2"><strong>Prepare in bulk</strong> - CSV uploads are ideal for adding many training items at once.</li>
+                        <li class="mb-2"><strong>Download template</strong> - <a href="#" class="text-primary">Download a template CSV</a> to get started.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

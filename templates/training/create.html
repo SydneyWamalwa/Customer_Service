@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Create Training Session - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Create New Training Session</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('training.create_session') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.name.label(class="form-label") }}
+                            {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+                            {% for error in form.name.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">Give your training session a descriptive name to easily identify it later.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.description.label(class="form-label") }}
+                            {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows=3) }}
+                            {% for error in form.description.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">Describe the purpose of this training session (optional).</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.agent_id.label(class="form-label") }}
+                            {{ form.agent_id(class="form-select" + (" is-invalid" if form.agent_id.errors else "")) }}
+                            {% for error in form.agent_id.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">Select the agent you want to train with this session.</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('training.list_sessions') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to List
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Create Session
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Training Session Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li class="mb-2">Create focused training sessions for specific topics or scenarios.</li>
+                        <li class="mb-2">After creating a session, you'll be able to add training items individually or upload a CSV file.</li>
+                        <li class="mb-2">Training items consist of example questions and their ideal answers.</li>
+                        <li class="mb-2">Once completed, the training data will be used to improve your agent's responses.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

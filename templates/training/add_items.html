@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Add Training Items - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="fas fa-plus me-2"></i>Add Training Items</h4>
+                    <span class="badge bg-light text-dark">Session: {{ session.name }}</span>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('training.add_items', session_id=session.id) }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>Add question-answer pairs to train your agent. You can add multiple items at once.
+                        </div>
+                        
+                        <div id="training-items">
+                            {% for item_form in form.items %}
+                            <div class="card mb-3 training-item">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                {{ item_form.question.label(class="form-label") }}
+                                                {{ item_form.question(class="form-control" + (" is-invalid" if item_form.question.errors else ""), rows=3) }}
+                                                {% for error in item_form.question.errors %}
+                                                    <div class="invalid-feedback">{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                {{ item_form.answer.label(class="form-label") }}
+                                                {{ item_form.answer(class="form-control" + (" is-invalid" if item_form.answer.errors else ""), rows=3) }}
+                                                {% for error in item_form.answer.errors %}
+                                                    <div class="invalid-feedback">{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-item">
+                                        <i class="fas fa-trash me-1"></i>Remove
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <button type="button" id="add-item-btn" class="btn btn-outline-success">
+                                <i class="fas fa-plus me-1"></i>Add Another Item
+                            </button>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('training.session_detail', session_id=session.id) }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Session
+                            </a>
+                            <div>
+                                <a href="{{ url_for('training.upload_csv', session_id=session.id) }}" class="btn btn-outline-primary me-2">
+                                    <i class="fas fa-file-csv me-1"></i>Upload CSV Instead
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>Save Items
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Tips for Effective Training</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li class="mb-2"><strong>Be specific</strong> - Include specific questions that customers might ask.</li>
+                        <li class="mb-2"><strong>Cover variations</strong> - Add different ways customers might ask the same question.</li>
+                        <li class="mb-2"><strong>Include context</strong> - Provide detailed answers that include relevant information.</li>
+                        <li class="mb-2"><strong>Use real examples</strong> - Base your training data on actual customer interactions when possible.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const container = document.getElementById('training-items');
+        const addButton = document.getElementById('add-item-btn');
+        
+        // Function to create a new item template
+        function createNewItem() {
+            const items = container.querySelectorAll('.training-item');
+            const lastItem = items[items.length - 1];
+            const newItem = lastItem.cloneNode(true);
+            
+            // Clear input values
+            newItem.querySelectorAll('textarea').forEach(textarea => {
+                textarea.value = '';
+                textarea.classList.remove('is-invalid');
+            });
+            
+            // Update form field names and IDs
+            const index = items.length;
+            newItem.querySelectorAll('textarea').forEach(textarea => {
+                const name = textarea.name.replace(/\d+/, index);
+                const id = textarea.id.replace(/\d+/, index);
+                textarea.name = name;
+                textarea.id = id;
+            });
+            
+            newItem.querySelectorAll('label').forEach(label => {
+                const forAttr = label.getAttribute('for').replace(/\d+/, index);
+                label.setAttribute('for', forAttr);
+            });
+            
+            // Add remove button event listener
+            const removeBtn = newItem.querySelector('.remove-item');
+            removeBtn.addEventListener('click', function() {
+                if (container.querySelectorAll('.training-item').length > 1) {
+                    newItem.remove();
+                    updateFormIndices();
+                }
+            });
+            
+            container.appendChild(newItem);
+        }
+        
+        // Function to update form indices after removal
+        function updateFormIndices() {
+            const items = container.querySelectorAll('.training-item');
+            items.forEach((item, index) => {
+                item.querySelectorAll('textarea').forEach(textarea => {
+                    const name = textarea.name.replace(/\d+/, index);
+                    const id = textarea.id.replace(/\d+/, index);
+                    textarea.name = name;
+                    textarea.id = id;
+                });
+                
+                item.querySelectorAll('label').forEach(label => {
+                    const forAttr = label.getAttribute('for').replace(/\d+/, index);
+                    label.setAttribute('for', forAttr);
+                });
+            });
+        }
+        
+        // Add button event listener
+        addButton.addEventListener('click', createNewItem);
+        
+        // Add remove button event listeners to initial items
+        document.querySelectorAll('.remove-item').forEach(button => {
+            button.addEventListener('click', function() {
+                const items = container.querySelectorAll('.training-item');
+                if (items.length > 1) {
+                    this.closest('.training-item').remove();
+                    updateFormIndices();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

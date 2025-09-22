@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Home - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="row align-items-center py-5">
+    <div class="col-lg-6">
+        <h1 class="display-4 fw-bold text-primary">AI-Powered Customer Service</h1>
+        <p class="lead">Create, train, and deploy AI customer service agents for your business in minutes.</p>
+        <p class="mb-4">Our platform allows you to build custom AI agents that understand your business and help your customers, with human approval for critical decisions.</p>
+        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4 me-md-2">Get Started</a>
+            <a href="#features" class="btn btn-outline-secondary btn-lg px-4">Learn More</a>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <img src="{{ url_for('static', filename='img/hero-image.svg') }}" class="img-fluid" alt="AI Customer Service">
+    </div>
+</div>
+
+<hr class="my-5">
+
+<section id="features" class="py-5">
+    <h2 class="text-center mb-5">Key Features</h2>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                    <h3 class="card-title">Custom AI Agents</h3>
+                    <p class="card-text">Create AI agents tailored to your company's specific needs and knowledge base.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-graduation-cap fa-3x text-primary mb-3"></i>
+                    <h3 class="card-title">Easy Training</h3>
+                    <p class="card-text">Train your AI with simple question-answer pairs or upload CSV files with bulk data.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-3x text-primary mb-3"></i>
+                    <h3 class="card-title">Human Approval</h3>
+                    <p class="card-text">Keep control with human approval workflow for uncertain or critical responses.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-light py-5 mt-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h2>How It Works</h2>
+                <ol class="list-group list-group-numbered mb-4">
+                    <li class="list-group-item border-0 bg-transparent">Register your company and create an AI agent</li>
+                    <li class="list-group-item border-0 bg-transparent">Train your agent with company-specific knowledge</li>
+                    <li class="list-group-item border-0 bg-transparent">Integrate the agent widget into your website</li>
+                    <li class="list-group-item border-0 bg-transparent">Review and approve AI responses when needed</li>
+                    <li class="list-group-item border-0 bg-transparent">Continuously improve with new training data</li>
+                </ol>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started Now</a>
+            </div>
+            <div class="col-lg-6">
+                <img src="{{ url_for('static', filename='img/how-it-works.svg') }}" class="img-fluid" alt="How It Works">
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

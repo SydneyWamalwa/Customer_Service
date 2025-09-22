@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Approvals - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-clock me-2"></i>Pending Approvals</h1>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+    </a>
+</div>
+
+{% if interactions %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Agent</th>
+                        <th>Customer Query</th>
+                        <th>Time</th>
+                        <th>Source</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for interaction in interactions %}
+                    <tr>
+                        <td>{{ interaction.agent.name }}</td>
+                        <td>
+                            <div class="text-truncate" style="max-width: 300px;">
+                                {{ interaction.query }}
+                            </div>
+                        </td>
+                        <td>{{ interaction.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ interaction.source }}</td>
+                        <td>
+                            <a href="{{ url_for('agent.approve_interaction', interaction_id=interaction.id) }}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-check-circle me-1"></i>Review
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">Approval Guidelines</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-center mb-3">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <h5>Accuracy</h5>
+                    <p>Ensure the response contains factually correct information about your products and services.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center mb-3">
+                    <i class="fas fa-comment fa-3x text-primary mb-3"></i>
+                    <h5>Tone</h5>
+                    <p>Check that the response matches your company's voice and communication style.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center mb-3">
+                    <i class="fas fa-shield-alt fa-3x text-warning mb-3"></i>
+                    <h5>Compliance</h5>
+                    <p>Verify that the response adheres to your industry regulations and company policies.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card shadow-sm">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-check-circle fa-4x text-muted mb-3"></i>
+        <h3>No Pending Approvals</h3>
+        <p class="mb-4">There are currently no AI responses waiting for your approval.</p>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">
+            <i class="fas fa-home me-1"></i>Return to Dashboard
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

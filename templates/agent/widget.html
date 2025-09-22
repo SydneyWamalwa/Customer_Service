@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Service Widget</title>
+    <style>
+        :root {
+            --primary-color: #4a6cf7;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 0;
+            background: transparent;
+        }
+
+        .cs-widget-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .cs-widget-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: var(--box-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .cs-widget-button:hover {
+            transform: scale(1.05);
+        }
+
+        .cs-widget-button i {
+            font-size: 24px;
+        }
+
+        .cs-chat-window {
+            width: 350px;
+            height: 500px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+
+        .cs-chat-window.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .cs-chat-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cs-chat-header h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .cs-chat-header .cs-close-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .cs-chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cs-message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+
+        .cs-message-user {
+            background-color: var(--primary-color);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .cs-message-agent {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .cs-typing-indicator {
+            display: flex;
+            align-items: center;
+            align-self: flex-start;
+            background-color: var(--light-color);
+            padding: 10px 15px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            border-bottom-left-radius: 5px;
+        }
+
+        .cs-typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background-color: var(--secondary-color);
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 2px;
+            opacity: 0.4;
+        }
+
+        .cs-typing-indicator span:nth-child(1) {
+            animation: typing 1s infinite;
+        }
+
+        .cs-typing-indicator span:nth-child(2) {
+            animation: typing 1s infinite 0.2s;
+        }
+
+        .cs-typing-indicator span:nth-child(3) {
+            animation: typing 1s infinite 0.4s;
+        }
+
+        @keyframes typing {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        .cs-chat-input {
+            padding: 15px;
+            border-top: 1px solid #e9e9e9;
+            display: flex;
+        }
+
+        .cs-chat-input input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #e9e9e9;
+            border-radius: var(--border-radius);
+            outline: none;
+        }
+
+        .cs-chat-input button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 10px 15px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        .cs-chat-input button:disabled {
+            background-color: var(--secondary-color);
+            cursor: not-allowed;
+        }
+
+        .cs-powered-by {
+            font-size: 12px;
+            color: var(--secondary-color);
+            text-align: center;
+            padding: 5px;
+            border-top: 1px solid #e9e9e9;
+        }
+
+        .cs-message-timestamp {
+            font-size: 10px;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+
+        .cs-message-user .cs-message-timestamp {
+            text-align: right;
+        }
+
+        .cs-message-agent .cs-message-timestamp {
+            text-align: left;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <div class="cs-widget-container" id="cs-widget-container">
+        <div class="cs-chat-window" id="cs-chat-window">
+            <div class="cs-chat-header">
+                <h3>{{ company_name }} Support</h3>
+                <button class="cs-close-btn" id="cs-close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="cs-chat-messages" id="cs-chat-messages">
+                <div class="cs-message cs-message-agent">
+                    <div class="cs-message-content">
+                        Hello! How can I help you today?
+                    </div>
+                    <div class="cs-message-timestamp">
+                        Just now
+                    </div>
+                </div>
+            </div>
+            <div class="cs-chat-input">
+                <input type="text" id="cs-message-input" placeholder="Type your message here...">
+                <button id="cs-send-button">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="cs-powered-by">
+                Powered by AI Customer Service
+            </div>
+        </div>
+        <div class="cs-widget-button" id="cs-widget-button">
+            <i class="fas fa-comment"></i>
+        </div>
+    </div>
+
+    <script>
+        // Widget configuration
+        const config = {
+            agentId: '{{ agent_id }}',
+            apiEndpoint: '{{ api_endpoint }}',
+            companyName: '{{ company_name }}',
+            primaryColor: '{{ primary_color|default("#4a6cf7") }}',
+            initialMessage: '{{ initial_message|default("Hello! How can I help you today?") }}'
+        };
+
+        // Widget will be initialized by the external JavaScript file
+        // that will be loaded by the customer's website
+    </script>
+    <script src="{{ url_for('static', filename='js/widget.js') }}"></script>
+</body>
+</html>

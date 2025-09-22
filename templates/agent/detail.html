@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Agent: {{ agent.name }} - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-user-tie me-2"></i>{{ agent.name }}</h1>
+    <div>
+        <a href="{{ url_for('agent.edit_agent', agent_id=agent.id) }}" class="btn btn-outline-primary me-2">
+            <i class="fas fa-edit me-1"></i>Edit Agent
+        </a>
+        <form action="{{ url_for('agent.toggle_agent_status', agent_id=agent.id) }}" method="POST" class="d-inline">
+            <button type="submit" class="btn btn-{{ 'danger' if agent.is_active else 'success' }}">
+                <i class="fas fa-{{ 'pause' if agent.is_active else 'play' }} me-1"></i>{{ 'Deactivate' if agent.is_active else 'Activate' }}
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Agent Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6>Description</h6>
+                    <p>{{ agent.description or 'No description provided.' }}</p>
+                </div>
+                <div class="mb-3">
+                    <h6>Status</h6>
+                    <span class="badge bg-{{ 'success' if agent.is_active else 'secondary' }} p-2">
+                        {{ 'Active' if agent.is_active else 'Inactive' }}
+                    </span>
+                </div>
+                <div class="mb-3">
+                    <h6>Created</h6>
+                    <p>{{ agent.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Test Your Agent</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="testQuery" class="form-label">Enter a customer query</label>
+                    <textarea class="form-control" id="testQuery" rows="3" placeholder="Type a question a customer might ask..."></textarea>
+                </div>
+                <button id="sendQuery" class="btn btn-primary">
+                    <i class="fas fa-paper-plane me-1"></i>Send Query
+                </button>
+                
+                <div id="responseContainer" class="mt-4 d-none">
+                    <h6>Agent Response:</h6>
+                    <div class="card">
+                        <div class="card-body" id="agentResponse">
+                            <!-- Response will be inserted here -->
+                        </div>
+                    </div>
+                    <div id="approvalRequired" class="alert alert-warning mt-3 d-none">
+                        <i class="fas fa-exclamation-triangle me-1"></i>
+                        This response requires approval before being sent to the customer.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Integration</h5>
+            </div>
+            <div class="card-body">
+                <p>Add this agent to your website by including the following code:</p>
+                <div class="bg-light p-3 rounded">
+                    <code>&lt;script src="{{ request.host_url }}static/js/widget.js" id="ai-cs-widget" data-agent-id="{{ agent.id }}"&gt;&lt;/script&gt;</code>
+                </div>
+                <div class="mt-3">
+                    <a href="{{ url_for('agent.widget', agent_id=agent.id) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-external-link-alt me-1"></i>Preview Widget
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Training Data</h5>
+                    <a href="{{ url_for('training.create_session', agent_id=agent.id) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-plus me-1"></i>Add Training
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <p>Training helps your agent understand your business and respond accurately to customer queries.</p>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('training.create_session') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-graduation-cap me-1"></i>Create Training Session
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">Recent Interactions</h5>
+    </div>
+    <div class="card-body">
+        {% if interactions %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Customer Query</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for interaction in interactions %}
+                    <tr>
+                        <td>{{ interaction.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ interaction.customer_query[:50] }}{{ '...' if interaction.customer_query|length > 50 }}</td>
+                        <td>
+                            {% if interaction.requires_approval and interaction.is_approved is none %}
+                            <span class="badge bg-warning">Pending Approval</span>
+                            {% elif interaction.is_approved == true %}
+                            <span class="badge bg-success">Approved</span>
+                            {% elif interaction.is_approved == false %}
+                            <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                            <span class="badge bg-info">Automatic</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if interaction.requires_approval and interaction.is_approved is none %}
+                            <a href="{{ url_for('agent.interaction_detail', interaction_id=interaction.id) }}" class="btn btn-sm btn-outline-primary">Review</a>
+                            {% else %}
+                            <a href="{{ url_for('agent.interaction_detail', interaction_id=interaction.id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <p class="mb-0">No interactions yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sendButton = document.getElementById('sendQuery');
+        const queryInput = document.getElementById('testQuery');
+        const responseContainer = document.getElementById('responseContainer');
+        const agentResponse = document.getElementById('agentResponse');
+        const approvalRequired = document.getElementById('approvalRequired');
+        
+        sendButton.addEventListener('click', function() {
+            const query = queryInput.value.trim();
+            
+            if (!query) {
+                return;
+            }
+            
+            // Show loading state
+            sendButton.disabled = true;
+            sendButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+            
+            // Send query to agent
+            fetch('{{ url_for("agent.query_agent", agent_id=agent.id) }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ query: query }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Display response
+                responseContainer.classList.remove('d-none');
+                agentResponse.textContent = data.response;
+                
+                // Show approval notice if needed
+                if (data.requires_approval) {
+                    approvalRequired.classList.remove('d-none');
+                } else {
+                    approvalRequired.classList.add('d-none');
+                }
+                
+                // Reset button
+                sendButton.disabled = false;
+                sendButton.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Send Query';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                responseContainer.classList.remove('d-none');
+                agentResponse.textContent = 'Error: Failed to get response from agent.';
+                approvalRequired.classList.add('d-none');
+                
+                // Reset button
+                sendButton.disabled = false;
+                sendButton.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Send Query';
+            });
+        });
+    });
+</script>
+{% endblock %}
